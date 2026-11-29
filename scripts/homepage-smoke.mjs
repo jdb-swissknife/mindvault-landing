@@ -90,6 +90,29 @@ try {
       }
     }
   });
+  for (const width of [390, 980]) {
+    await check(`Touch Solutions toggle independently and stay put while scrolling: ${width}px`, async () => {
+      await page.setViewport({ width, height: 900, isMobile: true, hasTouch: true });
+      await page.goto(base, { waitUntil: 'networkidle2' });
+      await page.evaluate(() => {
+        document.documentElement.style.scrollBehavior = 'auto';
+        document.querySelector('#solb-revenue').scrollIntoView({ block: 'center' });
+      });
+      await wait(1000);
+      await page.tap('#solb-revenue'); await wait(1000);
+      assert.equal(await page.$eval('#solb-revenue', e => e.getAttribute('aria-expanded')), 'true');
+      assert.equal(await page.$eval('#solb-leads', e => e.getAttribute('aria-expanded')), 'true');
+      await page.evaluate(() => document.querySelector('#how').scrollIntoView());
+      await wait(1800);
+      assert.equal(await page.$eval('#solb-revenue', e => e.getAttribute('aria-expanded')), 'true');
+      assert.equal(await page.$eval('#solb-leads', e => e.getAttribute('aria-expanded')), 'true');
+      await page.evaluate(() => document.querySelector('#solb-revenue').scrollIntoView({ block: 'center' }));
+      await wait(300);
+      await page.tap('#solb-revenue'); await wait(1000);
+      assert.equal(await page.$eval('#solb-revenue', e => e.getAttribute('aria-expanded')), 'false');
+      assert.equal(await page.$eval('#solb-leads', e => e.getAttribute('aria-expanded')), 'true');
+    });
+  }
   await page.setViewport({ width: 1440, height: 1000 });
   const slugs = ['growth-scorecard', 'roi-calculator', 'follow-up-generator', 'review-request-generator', 'estimate-tracker', 'onboarding-checklist', 'solar-savings-calculator'];
   for (const slug of slugs) {
