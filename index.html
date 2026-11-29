@@ -1203,7 +1203,12 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
   }
   sols.forEach(function(row, i){
     var btn = $('.sol-btn', row);
-    btn.addEventListener('click', function(){ solManualUntil = performance.now() + 1500; openSol(i); });
+    btn.addEventListener('click', function(){
+      if (solAuto()){ solManualUntil = performance.now() + 1500; openSol(i); return; }
+      // Phones and touch screens: each tap opens or closes just that row, and nothing moves on its own while you read
+      var on = !row.classList.contains('open');
+      row.classList.toggle('open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
     if (fine){
       // Hover intent: needs real pointer movement, and ignores the moment while rows resize under a still cursor
       row.addEventListener('pointermove', function(){
@@ -1220,8 +1225,9 @@ footer .links{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
   }
   /* Scroll-driven: the row matching how far you are through the list opens. It reads the list's top edge,
      which does not move when rows open or close, so the page never jumps. */
+  function solAuto(){ return fine && vw >= 900; }
   function updateSols(){
-    if (solHover || performance.now() < solManualUntil) return;
+    if (!solAuto() || solHover || performance.now() < solManualUntil) return;
     var top = solWrap.getBoundingClientRect().top, step = vw < 720 ? 300 : 230;
     var i = Math.floor(clamp((vh*0.42 - top) / step, 0, sols.length - 1));
     openSol(i);
