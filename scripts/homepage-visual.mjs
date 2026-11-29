@@ -1,6 +1,9 @@
 import puppeteer from 'puppeteer';
 import { mkdirSync } from 'node:fs';
-const out = '/root/.hermes/cache/scratch/mindvault-homepage-qa';
+import { pathToFileURL } from 'node:url';
+const out = process.env.QA_DIR || '/root/.hermes/cache/scratch/mindvault-homepage-qa';
+const original = pathToFileURL(process.env.ORIGINAL_HTML || '/root/Downloads/mindvault-claude2.html').href;
+const preview = process.env.PREVIEW_URL || 'https://mindvault-homepage-preview.pages.dev/';
 mkdirSync(out, { recursive: true });
 const browser = await puppeteer.launch({
   executablePath: '/usr/bin/google-chrome', headless: false,
@@ -12,7 +15,7 @@ try {
     const page = await browser.newPage();
     await page.setViewport({ width, height: 1000, isMobile: width < 720, hasTouch: width < 720 });
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-    for (const [version, url] of [['original','file:///root/Downloads/mindvault-claude.html'],['preview','https://mindvault-homepage-preview.pages.dev/']]) {
+    for (const [version, url] of [['original',original],['preview',preview]]) {
       await page.goto(url, { waitUntil: 'networkidle2' });
       await page.evaluate(() => document.fonts.ready);
       await new Promise(r => setTimeout(r, 500));
